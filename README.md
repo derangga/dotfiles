@@ -66,7 +66,6 @@ Ghostty is the terminal. A single `terminal` field on the host in `den.nix` (see
 | Git | Version control |
 | Lazygit | Terminal UI for Git |
 | tmux | Terminal multiplexer |
-| Zed | Modern, high-performance code editor |
 
 ### AI / Agentic Tools
 Sourced from the [numtide/llm-agents.nix](https://github.com/numtide/llm-agents.nix) flake input (see `modules/llm-agents/default.nix`).
@@ -74,13 +73,12 @@ Sourced from the [numtide/llm-agents.nix](https://github.com/numtide/llm-agents.
 | Application | Description |
 |---|---|
 | Claude Code | Agentic coding tool from Anthropic |
-| herdr | Terminal UI for running and watching coding agents |
+| herdr (maclop only) | Terminal UI for running and watching coding agents |
 | herdr-review | Diff review plugin for herdr, linked on activation (`prefix+i` opens, `prefix+shift+i` sends, `prefix+o` reviews the agent's last message) |
 | Beads | Issue/task tracker for AI coding agents |
 | beads-viewer | Web viewer for a beads database |
 | agent-browser | Browser automation for agents |
 | RTK | Rust Token Killer, a token-optimizing CLI proxy |
-| codebase-memory-mcp | MCP server indexing a repo into a code knowledge graph |
 | fff-mcp | MCP server exposing the fff frecency-ranked file finder |
 
 ### CLI Utilities
@@ -176,9 +174,7 @@ sudo darwin-rebuild switch --flake ~/nix#foo
 
 Everything in the table above is declared in `modules/llm-agents/default.nix` and installed automatically on rebuild.
 
-`codebase-memory-mcp` is wired per-project rather than globally — see `modules/llm-agents/docs/codebase-memory/mcp-integration.md` for the `.mcp.json` block, and `modules/llm-agents/docs/codebase-memory/quick-start.md` for manual CLI use.
-
-`herdr` gets its config and keybindings from the same module, and `herdr-review` is linked into it by a home-manager activation hook — see its [README](https://github.com/derangga/herdr-review-annotate#readme) for the keys.
+`herdr` is installed on maclop only. Its config and keybindings are in `modules/llm-agents/herdr.nix`, and `herdr-review` is linked into it by a home-manager activation hook — see its [README](https://github.com/derangga/herdr-review-annotate#readme) for the keys.
 
 ## Resources
 - [Nix store](https://search.nixos.org/packages?channel=25.11&)

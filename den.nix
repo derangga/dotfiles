@@ -125,6 +125,8 @@ in
       {
         imports = [
           ./modules/aerospace
+          ./modules/herdr-app
+          ./modules/llm-agents/herdr.nix
           ./modules/sketchybar/config.nix
         ];
 
@@ -171,9 +173,17 @@ in
     };
 
     homeManager =
-      { ... }:
+      { pkgs, ... }:
       {
         imports = [ ./modules/omniwm ];
+
+        # Rex ships its CLI inside the app bundle; the path has a space, so a
+        # wrapper on PATH is safer than a sessionPath entry.
+        home.packages = [
+          (pkgs.writeShellScriptBin "rex" ''
+            exec "/Applications/Rex Beta.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex" "$@"
+          '')
+        ];
 
         # Second Claude account (work) in its own config dir. A function, not an
         # abbreviation: abbrs only expand while typing in an interactive shell.

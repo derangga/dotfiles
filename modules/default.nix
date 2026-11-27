@@ -11,9 +11,7 @@
     nixvim.homeModules.nixvim
 
     ./catppuccin
-    ./ghost
     ./git
-    ./herdr-app
     ./llm-agents
     ./terminal
     ./nixvim
@@ -136,17 +134,6 @@
       enable = true;
       enableFishIntegration = true;
       shellWrapperName = "y";
-    };
-
-    zed-editor = {
-      enable = true;
-      package = null;
-      userSettings = {
-        buffer_font_family = "JetBrainsMono Nerd Font Mono";
-        terminal = {
-          font_family = "JetBrainsMono Nerd Font Mono";
-        };
-      };
     };
 
     zoxide = {

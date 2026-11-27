@@ -73,10 +73,5 @@
       enable = true;
       accent = "blue";
     };
-    zed = {
-      enable = true;
-      accent = "blue";
-      icons.enable = true;
-    };
   };
 }
