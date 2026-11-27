@@ -17,12 +17,12 @@ in
 {
   home.packages = [
     fffMcp
+    leaf
     llmPkgs.agent-browser
     llmPkgs.beads
     llmPkgs.beads-viewer
     llmPkgs.claude-code
     llmPkgs.hunk
-    leaf
     llmPkgs.plannotator
     llmPkgs.rtk
   ];

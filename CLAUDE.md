@@ -58,10 +58,11 @@ nix/
 - Use relative imports with `./` syntax for local modules
 
 ### den
-The flake builds through [den](https://github.com/denful/den), pinned to `v0.18.0`. Three things to know before editing `den.nix`:
+The flake builds through [den](https://github.com/denful/den), pinned to `v0.20.0`. Four things to know before editing `den.nix`:
 - den calls `instantiate` with `{ modules = [ ... ]; }` and no `specialArgs`. The `mkDarwin` override in `den.nix` re-adds `self`, `hostname`, `username` and `terminal`, and points at the `nix-darwin` input rather than the `darwin` name den defaults to
 - `useGlobalPkgs` and `useUserPackages` default to `false` in den and are set explicitly in `den.schema.host.includes`. Removing them makes home-manager build its own nixpkgs, silently
-- The `user-shell` and `hostname` batteries are deliberately unused. At v0.18.0 `user-shell` omits `environment.shells` on darwin, and `hostname` would start managing a machine name nothing managed before
+- The `user-shell` and `hostname` batteries are deliberately unused. nix-darwin only writes a login shell for users in `users.knownUsers`, so `user-shell` would not replace the `dscl` script in `darwin/configuration.nix`, and `hostname` would start managing a machine name nothing managed before
+- `den.batteries.user-aspects` in `den.schema.host.includes` lets a user aspect's `darwin` settings reach the host. Without it they stop reaching the host once den's transition default ends (2027-01-01), with no evaluation error
 
 ### Configuration Patterns
 

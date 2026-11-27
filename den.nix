@@ -46,6 +46,9 @@ in
   den.schema.user.classes = lib.mkDefault [ "homeManager" ];
 
   den.schema.host.includes = [
+    # Keeps user aspects' `darwin` settings on the host after den's transition default ends.
+    den.batteries.user-aspects
+
     {
       darwin.imports = [
         ./darwin/configuration.nix
