@@ -4,17 +4,17 @@
   stdenvNoCC,
 }:
 let
-  version = "0.18.4";
+  version = "0.20.0";
 
   target =
     {
       aarch64-darwin = {
         name = "aarch64-apple-darwin";
-        hash = "sha256-i1ieJma647sFeY86a1T9mCB9RZ1HnmcmRabnV+qXSPc=";
+        hash = "sha256-PY5hlfOe1kdDNSIrQU+FK1NHv4U0d6BU1oNcKthuYxU=";
       };
       x86_64-darwin = {
         name = "x86_64-apple-darwin";
-        hash = "sha256-Jdm6hhg+7c5gyudvLtZRbEv5I6BYDsAKs4ICSi5Ydeg=";
+        hash = "sha256-MtF1BKJpZPV3JQPvJr3cpYk2jAnqAdCDHUw1AMgXv5A=";
       };
     }
     .${stdenvNoCC.hostPlatform.system} or (throw "leaf: unsupported system ${stdenvNoCC.hostPlatform.system}");

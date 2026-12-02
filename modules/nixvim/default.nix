@@ -5,6 +5,7 @@
     ./options.nix
     ./keymaps.nix
     ./autocmds.nix
+    ./leaf
     ./plugins
   ];
 

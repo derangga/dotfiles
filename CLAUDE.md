@@ -34,6 +34,7 @@ nix/
     ├── git/               # Git configuration
     ├── llm-agents/        # LLM agent tooling
     ├── nixvim/            # Neovim configuration (nixvim-based)
+    │   ├── leaf/          # leaf document views (own README and test)
     │   ├── plugins/       # Plugin configurations (completion, lsp, etc.)
     │   └── docs/          # Neovim docs
     ├── presenterm/        # Terminal presentation tool
