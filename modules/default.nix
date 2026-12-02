@@ -106,30 +106,6 @@
     # there is no mandb to build the cache and the option only warns.
     man.generateCaches = false;
 
-    tmux = {
-      baseIndex = 1;
-      clock24 = true;
-      enable = true;
-      customPaneNavigationAndResize = true;
-      escapeTime = 10;
-      terminal = "tmux-256color";
-      extraConfig = ''
-        # enable extended keys (CSI encoding) for proper modifier support
-        # allows shift+enter, ctrl+shift+<key>, etc. to work correctly in apps
-        set -s extended-keys on
-        set -as terminal-features "xterm*:extkeys"
-
-        # truecolor passthrough: outer TERM is xterm-ghostty
-        set -as terminal-features "xterm*:RGB"
-      '';
-      focusEvents = true;
-      keyMode = "vi";
-      mouse = true;
-      plugins = with pkgs.tmuxPlugins; [
-        vim-tmux-navigator
-      ];
-    };
-
     yazi = {
       enable = true;
       enableFishIntegration = true;

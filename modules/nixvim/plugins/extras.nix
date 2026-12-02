@@ -2,12 +2,6 @@
 
 {
   programs.nixvim = {
-    plugins.tmux-navigator = {
-      enable = true;
-      # Our own <C-hjkl> maps below cover tmux too, via TmuxNavigate*.
-      settings.no_mappings = 1;
-    };
-
     extraPlugins = with pkgs.vimPlugins; [
       render-markdown-nvim
       persistence-nvim
@@ -15,8 +9,7 @@
     ];
 
     extraConfigLua = ''
-      -- Seamless <C-hjkl> across nvim splits and herdr panes (or tmux panes when
-      -- not in herdr). Herdr half: modules/llm-agents/herdr-nav.sh.
+      -- Seamless <C-hjkl> across nvim splits and herdr panes. Herdr half: modules/llm-agents/herdr-nav.sh.
       -- From paulbkim-dev/vim-herdr-navigation's editor/nvim.lua.
       local function nav(wincmd, dir)
         local prev = vim.api.nvim_get_current_win()
@@ -35,9 +28,6 @@
           vim.fn.system({
             herdr, "pane", "focus", "--direction", dir, "--pane", vim.env.HERDR_PANE_ID,
           })
-        elseif vim.env.TMUX and vim.env.TMUX ~= "" then
-          local tmux = { left = "Left", down = "Down", up = "Up", right = "Right" }
-          pcall(vim.cmd, "TmuxNavigate" .. tmux[dir])
         end
       end
 

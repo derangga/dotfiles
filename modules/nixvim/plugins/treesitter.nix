@@ -36,6 +36,12 @@
       ];
     };
 
+    extraConfigLua = ''
+      -- Bend has no grammar of its own; its syntax is close enough to Python for the python parser.
+      vim.filetype.add({ extension = { bend = "bend" } })
+      vim.treesitter.language.register("python", "bend")
+    '';
+
     plugins.treesitter-textobjects = {
       enable = true;
       settings.move = {

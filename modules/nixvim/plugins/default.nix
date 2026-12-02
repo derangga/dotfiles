@@ -16,7 +16,6 @@
     ./extras.nix
     ./git.nix
     ./finder.nix
-    ./ai.nix
     ./dap.nix
     ./completion.nix
   ];

@@ -65,7 +65,6 @@ Ghostty is the terminal. A single `terminal` field on the host in `den.nix` (see
 | Neovim (nixvim) | Text editor, configured declaratively in `modules/nixvim/` |
 | Git | Version control |
 | Lazygit | Terminal UI for Git |
-| tmux | Terminal multiplexer |
 
 ### AI / Agentic Tools
 Sourced from the [numtide/llm-agents.nix](https://github.com/numtide/llm-agents.nix) flake input (see `modules/llm-agents/default.nix`).
