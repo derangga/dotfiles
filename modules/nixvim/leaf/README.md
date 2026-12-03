@@ -52,30 +52,19 @@ Neovim's terminal cannot draw images. In kitty, Ghostty and Rex, the plugin runs
 sends leaf's images straight to your terminal, and fills the picture's area in the buffer with Kitty Unicode
 placeholder cells, which the terminal draws the image into. This needs `termguicolors`.
 
-```
-                     ┌──────────────────────────────────────────┐
-                     │ leaf (on its own pty)                    │
-                     │ lays out the page, scales and crops the  │
-                     │ pictures, sends Kitty graphics commands  │
-                     └───────┬──────────────────────────▲───────┘
-                             │ output                   │ keys, and answers:
-                             ▼                          │ "images: OK",
-                     ┌──────────────────────────────────┴───────┐ "cell = 16x33 px"
-                     │ graphics.lua                             │
-                     │ answers leaf's probes, follows leaf's    │
-                     │ cursor, turns "place image 5, 32x13 at   │
-                     │ the cursor" into 32x13 placeholder cells │
-                     └───────┬──────────────────────────┬───────┘
-          text, and placeholder cells                   │ image data and
-          (U+10EEEE, row and column marks,              │ placements
-          image id as the text colour)                  │ (nvim_ui_send)
-                             ▼                          ▼
-                     ┌────────────────┐        ┌────────────────────────┐
-                     │ Neovim terminal│ screen │ Ghostty, kitty or Rex  │
-                     │ buffer         ├───────▶│ draws the text, and    │
-                     │ leaf://file    │        │ each placeholder cell  │
-                     └────────────────┘        │ as its piece of image  │
-                                               └────────────────────────┘
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 400}}}%%
+flowchart TD
+    leaf["leaf (on its own pty)<br>lays out the page, scales and crops<br>the pictures, sends Kitty graphics commands"]
+    graphics["graphics.lua<br>answers leaf's probes, follows leaf's cursor,<br>turns 'place image 5, 32x13 at the cursor'<br>into 32x13 placeholder cells"]
+    buffer["Neovim terminal buffer<br>leaf://file"]
+    terminal["Ghostty, kitty or Rex<br>draws the text, and each placeholder<br>cell as its piece of image"]
+
+    leaf -->|"output"| graphics
+    graphics -->|"keys, and answers:<br>'images: OK',<br>'cell = 16x33 px'"| leaf
+    graphics -->|"text, and placeholder<br>cells (U+10EEEE, row<br>and column marks, image<br>id as the text colour)"| buffer
+    graphics -->|"image data and placements<br>(nvim_ui_send)"| terminal
+    buffer -->|"screen"| terminal
 ```
 
 Neovim never draws the picture. It only shows the placeholder cells as text, so they move with the buffer when you
