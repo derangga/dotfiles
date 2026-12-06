@@ -11,7 +11,7 @@ local function set(words)
 end
 
 -- An allowlist because leaf also opens any other text file, source code included.
-local documents = set("pdf epub md rst html htm docx pptx xlsx xls ods csv tsv png jpg jpeg gif webp svg heic")
+local documents = set("pdf epub md mdx rst html htm docx pptx xlsx xls ods csv tsv png jpg jpeg gif webp svg heic")
 -- leaf paints these as page images. Without real images they are block characters, so they get the terminal font.
 local painted = set("docx pptx")
 -- leaf's grid edits and saves these. It has no read-only flag, so their views run with the editing keys unbound.

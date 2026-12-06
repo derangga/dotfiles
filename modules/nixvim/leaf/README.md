@@ -28,7 +28,7 @@ To leave terminal mode without closing the view, press `Ctrl-\` then `Ctrl-n`.
 
 ## Supported files
 
-`pdf epub md rst html htm docx pptx xlsx xls ods csv tsv png jpg jpeg gif webp svg heic`
+`pdf epub md mdx rst html htm docx pptx xlsx xls ods csv tsv png jpg jpeg gif webp svg heic`
 
 Anything else, including source code, `.txt`, `.json` and `.yaml`, shows a warning and does not open. leaf itself
 would show those as highlighted code, so the plugin keeps this allowlist in `leaf.lua`.
@@ -43,7 +43,7 @@ would show those as highlighted code, so the plugin keeps this allowlist in `lea
 - The picker reads `leaf open --list`, which leaf's help does not mention. Check it after bumping leaf. leaf leaves
   `.rst` files out of that list, so the plugin adds any supported file it missed.
 - If leaf fails to open a file, the buffer stays so you can read the error. Delete it with `<leader>bd`.
-- Tested on leaf 0.20.0 with Markdown, CSV, TSV, XLSX, DOCX, HTML, RST, PDF and PNG files and a Markdown URL.
+- Tested on leaf 0.20.3 with Markdown, MDX, CSV, TSV, XLSX, DOCX, HTML, RST, PDF and PNG files and a Markdown URL.
   EPUB, PPTX, XLS and ODS are untested.
 
 ## Real pictures

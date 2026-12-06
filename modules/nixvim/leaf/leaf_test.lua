@@ -4,7 +4,7 @@ local graphics = dofile(here .. "graphics.lua")
 package.loaded["leaf-view.graphics"] = graphics
 local leaf = dofile(here .. "leaf.lua")
 
-for _, name in ipairs({ "a.md", "A.PDF", "b.docx", "c.csv", "d.jpeg", "https://example.com/x.py" }) do
+for _, name in ipairs({ "a.md", "b.mdx", "A.PDF", "b.docx", "c.csv", "d.jpeg", "https://example.com/x.py" }) do
   assert(leaf.supported(name), "should accept " .. name)
 end
 for _, name in ipairs({ "flake.nix", "init.lua", "a.txt", "a.json", "a.yaml", "Makefile", "md" }) do
@@ -80,6 +80,12 @@ vim.cmd("Leaf my note.md")
 quit() -- back to the buffer that reopened the view, not the one that created it
 vim.api.nvim_set_current_buf(first)
 start = first
+
+vim.fn.writefile({ "import X from './x'", "", "# MDX title", "", "mdx body" }, dir .. "/page.mdx")
+vim.cmd("Leaf page.mdx")
+assert(vim.bo.buftype == "terminal", "an mdx file should open: " .. tostring(messages[#messages]))
+wait_for_text("mdx body")
+quit()
 
 local function wait_for_grid()
   wait_for("spreadsheet grid", function()

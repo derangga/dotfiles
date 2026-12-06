@@ -68,7 +68,7 @@ in
         };
         sqls.enable = true;
         tailwindcss.enable = true;
-        tsgo = {
+        tsc = {
           enable = true;
           package = null; # only ever the project's own binary, which may be effect-patched
           extraOptions = {

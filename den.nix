@@ -184,7 +184,7 @@ in
         # wrapper on PATH is safer than a sessionPath entry.
         home.packages = [
           (pkgs.writeShellScriptBin "rex" ''
-            exec "/Applications/Rex Beta.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex" "$@"
+            exec "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex" "$@"
           '')
         ];
 

@@ -9,7 +9,8 @@
     ];
 
     extraConfigLua = ''
-      -- Seamless <C-hjkl> across nvim splits and herdr panes. Herdr half: modules/llm-agents/herdr-nav.sh.
+      -- Seamless <C-hjkl> across nvim splits and herdr or Rex panes. Herdr half: modules/llm-agents/herdr-nav.sh.
+      -- Rex half: the vim_nav action in ~/.config/rex/init.lua.
       -- From paulbkim-dev/vim-herdr-navigation's editor/nvim.lua.
       local function nav(wincmd, dir)
         local prev = vim.api.nvim_get_current_win()
@@ -28,6 +29,9 @@
           vim.fn.system({
             herdr, "pane", "focus", "--direction", dir, "--pane", vim.env.HERDR_PANE_ID,
           })
+        elseif vim.env.REX_BLOCK and vim.env.REX_BLOCK ~= "" then
+          -- Rex focuses relative to the session's focused pane, which is this one.
+          vim.fn.system({ "rex", "focus", dir })
         end
       end
 
