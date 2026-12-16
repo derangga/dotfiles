@@ -38,6 +38,9 @@
     in
     {
       inherit (den.flake) darwinConfigurations;
-      formatter.aarch64-darwin = inputs.nixpkgs.legacyPackages.aarch64-darwin.nixfmt-tree;
+      # x86_64-linux is for CI.
+      formatter = inputs.nixpkgs.lib.genAttrs [ "aarch64-darwin" "x86_64-linux" ] (
+        system: inputs.nixpkgs.legacyPackages.${system}.nixfmt-tree
+      );
     };
 }

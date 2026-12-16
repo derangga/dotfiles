@@ -5,21 +5,47 @@ on:
     branches: [master]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
-    runs-on: macos-latest
+    # Nothing here builds for darwin, and hosted macOS runners are often never assigned.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: DeterminateSystems/nix-installer-action@v16
+      # Reports an old or unsupported nixpkgs in the job summary. It never fails the run.
+      - uses: DeterminateSystems/flake-checker-action@v14
+        with:
+          send-statistics: false
+
+      - uses: DeterminateSystems/determinate-nix-action@v3
+        with:
+          diagnostic-endpoint: ""
+          # lazy-trees and eval-cores are preview features. The last line makes an
+          # import-from-derivation fail by name, since Linux cannot build darwin paths.
+          extra-conf: |
+            lazy-trees = true
+            eval-cores = 0
+            allow-import-from-derivation = false
 
       - name: Check formatting
         run: nix fmt -- --ci
 
       - name: Evaluate host configurations
         run: |
-          for host in maclop worklop; do
-            echo "evaluating $host"
-            nix eval ".#darwinConfigurations.$host.system" --raw
-            echo
+          nix eval --json .#darwinConfigurations \
+            --apply 'builtins.mapAttrs (_: host: host.system.drvPath)'
+
+      - name: Neovim Lua tests
+        run: |
+          for t in cmdline image; do
+            nix shell --inputs-from . nixpkgs#neovim-unwrapped -c \
+              nvim --clean --headless -c "luafile modules/nixvim/$t/${t}_test.lua"
           done
