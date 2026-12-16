@@ -5,7 +5,6 @@
     extraPlugins = [ pkgs.vimPlugins.snacks-nvim ];
 
     extraConfigLuaPre = ''
-      local notify = vim.notify
       _G.__nvim_start_time = _G.__nvim_start_time or vim.uv.hrtime()
       require("snacks").setup({
         bigfile = { enabled = true },
@@ -92,9 +91,6 @@
         statuscolumn = { enabled = false },
         toggle = {},
       })
-      -- HACK: restore vim.notify after snacks setup and let noice.nvim take over
-      -- this is needed to have early notifications show up in noice history
-      vim.notify = notify
     '';
   };
 }

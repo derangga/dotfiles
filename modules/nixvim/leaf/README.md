@@ -38,12 +38,12 @@ would show those as highlighted code, so the plugin keeps this allowlist in `lea
 - Pictures, including images inside Markdown and image-only PDFs, need the terminal's help (see below). Elsewhere
   they look coarse, as leaf draws them with block characters.
 - Without real pictures, Word and PowerPoint files would paint as coarse page images. The plugin waits for leaf's
-  `o terminal font` hint (10 seconds, 60 for links) and presses `o`. In windows under about 40 columns the hint is
+  `o terminal font` hint (10 seconds, 60 for links) and presses `o`. In windows under about 50 columns the hint is
   cut off, so press `o` yourself. With real pictures it leaves them as leaf shows them.
 - The picker reads `leaf open --list`, which leaf's help does not mention. Check it after bumping leaf. leaf leaves
   `.rst` files out of that list, so the plugin adds any supported file it missed.
 - If leaf fails to open a file, the buffer stays so you can read the error. Delete it with `<leader>bd`.
-- Tested on leaf 0.20.3 with Markdown, MDX, CSV, TSV, XLSX, DOCX, HTML, RST, PDF and PNG files and a Markdown URL.
+- Tested on leaf 0.20.3 with Markdown, MDX, CSV, TSV, XLSX, DOCX, HTML, RST, PDF and PNG files and a Markdown URL. `leaf_test.lua` passes on 0.21.3.
   EPUB, PPTX, XLS and ODS are untested.
 
 ## Real pictures

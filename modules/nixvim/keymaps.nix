@@ -413,26 +413,28 @@
     extraConfigLua = ''
       local map = vim.keymap.set
 
-      -- escape clears search highlight
+      -- escape clears search highlight and multicursors
+      local mcursors = vim.api.nvim_create_namespace("nvim.multicursor")
       map({ "i", "n", "s" }, "<esc>", function()
         vim.cmd("noh")
+        -- Normal mode only: leaving Insert is what replays the edit at the other cursors.
+        if vim.api.nvim_get_mode().mode == "n" then
+          vim.api.nvim_buf_clear_namespace(0, mcursors, 0, -1)
+        end
         return "<esc>"
-      end, { expr = true, desc = "Escape and Clear hlsearch" })
+      end, { expr = true, desc = "Escape, Clear hlsearch and Cursors" })
 
       -- buffer delete (Snacks)
       map("n", "<leader>bd", function() Snacks.bufdelete() end, { desc = "Delete Buffer" })
       map("n", "<leader>bo", function() Snacks.bufdelete.other() end, { desc = "Delete Other Buffers" })
 
       -- terminal (Snacks)
-      map("n", "<leader>fT", function() Snacks.terminal() end, { desc = "Terminal (cwd)" })
-      map("n", "<leader>ft", function() Snacks.terminal() end, { desc = "Terminal (Root Dir)" })
-      map({ "n", "t" }, "<c-/>", function() Snacks.terminal.focus() end, { desc = "Terminal (Root Dir)" })
+      map("n", "<leader>ft", function() Snacks.terminal() end, { desc = "Terminal" })
+      map({ "n", "t" }, "<c-/>", function() Snacks.terminal.focus() end, { desc = "Terminal" })
       map({ "n", "t" }, "<c-_>", function() Snacks.terminal.focus() end, { desc = "which_key_ignore" })
 
       -- lazygit (Snacks)
-      map("n", "<leader>gg", function() Snacks.lazygit() end, { desc = "Lazygit (Root Dir)" })
-      map("n", "<leader>gG", function() Snacks.lazygit() end, { desc = "Lazygit (cwd)" })
-      map("n", "<leader>gL", function() Snacks.picker.git_log() end, { desc = "Git Log (cwd)" })
+      map("n", "<leader>gg", function() Snacks.lazygit() end, { desc = "Lazygit" })
       map("n", "<leader>gb", function() Snacks.picker.git_log_line() end, { desc = "Git Blame Line" })
       map("n", "<leader>gf", function() Snacks.picker.git_log_file() end, { desc = "Git Current File History" })
       map("n", "<leader>gl", function() Snacks.picker.git_log() end, { desc = "Git Log" })
@@ -456,13 +458,12 @@
       -- picker/search (Snacks)
       map("n", "<leader>,", function() Snacks.picker.buffers() end, { desc = "Buffers" })
       map("n", "<leader>:", function() Snacks.picker.command_history() end, { desc = "Command History" })
-      map("n", "<leader><space>", function() Snacks.picker.files() end, { desc = "Find Files (Root Dir)" })
+      map("n", "<leader><space>", function() Snacks.picker.files() end, { desc = "Find Files" })
       map("n", "<leader>n", function() Snacks.picker.notifications() end, { desc = "Notification History" })
       -- find
       map("n", "<leader>fb", function() Snacks.picker.buffers() end, { desc = "Buffers" })
       map("n", "<leader>fB", function() Snacks.picker.buffers({ hidden = true, nofile = true }) end, { desc = "Buffers (all)" })
-      map("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "Find Files (Root Dir)" })
-      map("n", "<leader>fF", function() Snacks.picker.files() end, { desc = "Find Files (cwd)" })
+      map("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "Find Files" })
       map("n", "<leader>fg", function() Snacks.picker.git_files() end, { desc = "Find Files (git-files)" })
       map("n", "<leader>fr", function() Snacks.picker.recent() end, { desc = "Recent" })
       map("n", "<leader>fR", function() Snacks.picker.recent({ filter = { cwd = true } }) end, { desc = "Recent (cwd)" })
@@ -470,9 +471,8 @@
       -- grep
       map("n", "<leader>sb", function() Snacks.picker.lines() end, { desc = "Buffer Lines" })
       map("n", "<leader>sB", function() Snacks.picker.grep_buffers() end, { desc = "Grep Open Buffers" })
-      map("n", "<leader>sg", function() Snacks.picker.grep() end, { desc = "Grep (Root Dir)" })
-      map("n", "<leader>sG", function() Snacks.picker.grep() end, { desc = "Grep (cwd)" })
-      map({ "n", "x" }, "<leader>sw", function() Snacks.picker.grep_word() end, { desc = "Visual selection or word (Root Dir)" })
+      map("n", "<leader>sg", function() Snacks.picker.grep() end, { desc = "Grep" })
+      map({ "n", "x" }, "<leader>sw", function() Snacks.picker.grep_word() end, { desc = "Visual selection or word" })
       -- search
       map("n", '<leader>s"', function() Snacks.picker.registers() end, { desc = "Registers" })
       map("n", "<leader>s/", function() Snacks.picker.search_history() end, { desc = "Search History" })
@@ -543,7 +543,6 @@
           vim.diagnostic.jump({
             count = (next and 1 or -1) * vim.v.count1,
             severity = severity and vim.diagnostic.severity[severity] or nil,
-            float = true,
           })
         end
       end

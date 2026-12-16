@@ -4,17 +4,17 @@
   stdenvNoCC,
 }:
 let
-  version = "0.20.3";
+  version = "0.21.3";
 
   target =
     {
       aarch64-darwin = {
         name = "aarch64-apple-darwin";
-        hash = "sha256-h0OpuWw5eMRLKvonY/u+fBOZy1vhx56ZlWfhGR6pbtY=";
+        hash = "sha256-ByQU7KAVSJYFjGE02sm4pxn37aZ78NIt26gQffGxMBY=";
       };
       x86_64-darwin = {
         name = "x86_64-apple-darwin";
-        hash = "sha256-eGre953XKawCXn+LFlXk7Sn+InvZvyAh7LmwyMODcs0=";
+        hash = "sha256-LSKnMGrBy2+RW460Cq61AvehbyWTwMebZ9wFfGjLDjs=";
       };
     }
     .${stdenvNoCC.hostPlatform.system}

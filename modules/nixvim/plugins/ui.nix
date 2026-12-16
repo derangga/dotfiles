@@ -361,14 +361,11 @@
           ];
           lualine_x = [
             { __raw = "Snacks.profiler.status()"; }
+            "searchcount"
+            "%S" # keys typed so far, see showcmdloc
             {
-              __unkeyed-1.__raw = ''function() return require("noice").api.status.command.get() end'';
-              cond.__raw = ''function() return package.loaded["noice"] and require("noice").api.status.command.has() end'';
-              color.__raw = ''function() return { fg = Snacks.util.color("Statement") } end'';
-            }
-            {
-              __unkeyed-1.__raw = ''function() return require("noice").api.status.mode.get() end'';
-              cond.__raw = ''function() return package.loaded["noice"] and require("noice").api.status.mode.has() end'';
+              __unkeyed-1.__raw = ''function() return "recording @" .. vim.fn.reg_recording() end'';
+              cond.__raw = ''function() return vim.fn.reg_recording() ~= "" end'';
               color.__raw = ''function() return { fg = Snacks.util.color("Constant") } end'';
             }
             {
@@ -422,54 +419,6 @@
           "lazy"
           "fzf"
         ];
-      };
-    };
-
-    plugins.noice = {
-      enable = true;
-      luaConfig.pre = ''
-        -- HACK: noice shows messages from before it was enabled,
-        -- but this is not ideal when Lazy is installing plugins,
-        -- so clear the messages in this case.
-        if vim.o.filetype == "lazy" then
-          vim.cmd([[messages clear]])
-        end
-      '';
-      settings = {
-        lsp.override = {
-          "vim.lsp.util.convert_input_to_markdown_lines" = true;
-          "vim.lsp.util.stylize_markdown" = true;
-          "cmp.entry.get_documentation" = true;
-        };
-        routes = [
-          {
-            filter = {
-              event = "msg_show";
-              any = [
-                { find = "%d+L, %d+B"; }
-                { find = "%d+ lines, %d+ bytes"; }
-                { find = "; after #%d+"; }
-                { find = "; before #%d+"; }
-              ];
-            };
-            view = "mini";
-          }
-          {
-            filter = {
-              event = "msg_show";
-              find = "line %d+ of %d+";
-            };
-            opts = {
-              skip = true;
-            };
-          }
-        ];
-        presets = {
-          bottom_search = true;
-          command_palette = true;
-          long_message_to_split = true;
-          lsp_doc_border = true;
-        };
       };
     };
 
@@ -623,14 +572,6 @@
             ];
           }
           {
-            __unkeyed-1 = "<leader>sn";
-            group = "+noice";
-            mode = [
-              "n"
-              "x"
-            ];
-          }
-          {
             __unkeyed-1 = "z";
             group = "fold";
             mode = [
@@ -660,35 +601,35 @@
         require("which-key").show({ keys = "<c-w>", loop = true })
       end, { desc = "Window Hydra Mode (which-key)" })
 
-      -- noice keymaps
-      vim.keymap.set("c", "<S-Enter>", function()
-        require("noice").redirect(vim.fn.getcmdline())
-      end, { desc = "Redirect Cmdline" })
-      vim.keymap.set("n", "<leader>snl", function()
-        require("noice").cmd("last")
-      end, { desc = "Noice Last Message" })
-      vim.keymap.set("n", "<leader>snh", function()
-        require("noice").cmd("history")
-      end, { desc = "Noice History" })
-      vim.keymap.set("n", "<leader>sna", function()
-        require("noice").cmd("all")
-      end, { desc = "Noice All" })
-      vim.keymap.set("n", "<leader>snd", function()
-        require("noice").cmd("dismiss")
-      end, { desc = "Dismiss All" })
-      vim.keymap.set("n", "<leader>snt", function()
-        require("noice").cmd("pick")
-      end, { desc = "Noice Picker" })
-      vim.keymap.set({ "i", "n", "s" }, "<c-f>", function()
-        if not require("noice.lsp").scroll(4) then
-          return "<c-f>"
-        end
-      end, { silent = true, expr = true, desc = "Scroll Forward" })
-      vim.keymap.set({ "i", "n", "s" }, "<c-b>", function()
-        if not require("noice.lsp").scroll(-4) then
-          return "<c-b>"
-        end
-      end, { silent = true, expr = true, desc = "Scroll Backward" })
+      -- Neovim's own message and command-line UI (experimental in 0.13), in place of noice.
+      vim.o.cmdheight = 0
+      vim.o.showcmdloc = "statusline"
+      require("vim._core.ui2").enable({
+        -- With no command line on screen, messages go to the corner window; long listings open the pager.
+        msg = { targets = { default = "msg", list_cmd = "pager", shell_out = "pager" } },
+      })
+      vim.keymap.set("n", "<leader>sn", "<cmd>messages<cr>", { desc = "Message History" })
+
+      -- Only the first report of a task carries its title.
+      local progress_titles = {}
+      vim.api.nvim_create_autocmd("LspProgress", {
+        group = vim.api.nvim_create_augroup("lsp_progress", { clear = true }),
+        callback = function(event)
+          local value = event.data.params.value
+          local done = value.kind == "end"
+          local id = ("lsp.%d.%s"):format(event.data.client_id, event.data.params.token)
+          local title = value.title or progress_titles[id]
+          progress_titles[id] = not done and title or nil
+          vim.api.nvim_echo({ { value.message or (done and "done" or "") } }, false, {
+            id = id,
+            kind = "progress",
+            source = "vim.lsp",
+            title = title,
+            status = done and "success" or "running",
+            percent = value.percentage,
+          })
+        end,
+      })
     '';
 
     plugins.mini = {

@@ -114,7 +114,7 @@
             return o
           end
           -- skip autopair when inside treesitter string nodes
-          local ok, captures = pcall(vim.treesitter.get_captures_at_pos, 0, cursor[1] - 1, math.max(cursor[2] - 1, 0))
+          local ok, captures = pcall(vim.treesitter.get_captures, 0, { cursor[1] - 1, math.max(cursor[2] - 1, 0) })
           for _, capture in ipairs(ok and captures or {}) do
             if capture.capture == "string" then
               return o

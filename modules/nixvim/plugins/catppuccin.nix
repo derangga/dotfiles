@@ -32,7 +32,6 @@
               warnings = [ "underline" ];
             };
           };
-          noice = true;
           rainbow_delimiters = true;
           render_markdown = true;
           semantic_tokens = true;

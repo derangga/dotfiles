@@ -1,5 +1,19 @@
 { ... }:
 
+let
+  # The project's own formatter if it has a config (see formatters.* below), else prettier.
+  jsFormatters = {
+    __unkeyed-1 = "biome";
+    __unkeyed-2 = "oxfmt";
+    __unkeyed-3 = "prettier";
+    stop_after_first = true;
+  };
+  biomeOrPrettier = {
+    __unkeyed-1 = "biome";
+    __unkeyed-2 = "prettier";
+    stop_after_first = true;
+  };
+in
 {
   programs.nixvim = {
     plugins.conform-nvim = {
@@ -7,22 +21,24 @@
       settings = {
         formatters_by_ft = {
           lua = [ "stylua" ];
-          css = [ "prettier" ];
+          css = biomeOrPrettier;
           go = [
             "goimports"
             "gofumpt"
           ];
           html = [ "prettier" ];
-          javascript = [ "prettier" ];
-          javascriptreact = [ "prettier" ];
-          json = [ "prettier" ];
+          javascript = jsFormatters;
+          javascriptreact = jsFormatters;
+          json = biomeOrPrettier;
           nix = [ "nixfmt" ];
           rust = [ "rustfmt" ];
-          typescript = [ "prettier" ];
-          typescriptreact = [ "prettier" ];
-          vue = [ "prettier" ];
+          typescript = jsFormatters;
+          typescriptreact = jsFormatters;
+          vue = jsFormatters;
           sh = [ "shfmt" ];
         };
+        formatters.biome.require_cwd = true;
+        formatters.oxfmt.require_cwd = true;
         default_format_opts = {
           timeout_ms = 3000;
           lsp_format = "fallback";

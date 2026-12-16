@@ -264,7 +264,7 @@ function M.command(arg)
 end
 
 function M.current()
-  if vim.bo.buftype ~= "" or vim.api.nvim_buf_get_name(0) == "" then
+  if (vim.bo.buftype ~= "" and not vim.b.image_view) or vim.api.nvim_buf_get_name(0) == "" then
     return notify("This buffer is not a file")
   end
   if vim.bo.modified and M.supported(vim.api.nvim_buf_get_name(0)) then

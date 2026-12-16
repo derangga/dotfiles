@@ -47,9 +47,29 @@ in
           };
         };
         bashls.enable = true;
+        biome = {
+          enable = true;
+          package = null; # the project's node_modules/.bin/biome; the server only starts where a biome.json exists
+        };
         clangd.enable = true;
         cssls.enable = true;
-        eslint.enable = true;
+        eslint = {
+          enable = true;
+          # A project with an oxlint config gets oxlint below instead, not both.
+          extraOptions.root_dir.__raw = ''
+            function(bufnr, on_dir)
+              if vim.fs.root(bufnr, { ".oxlintrc.json", ".oxlintrc.jsonc", "oxlint.config.ts" }) then
+                return
+              end
+              dofile(vim.api.nvim_get_runtime_file("lsp/eslint.lua", false)[1]).root_dir(bufnr, on_dir)
+            end
+          '';
+        };
+        oxlint = {
+          enable = true;
+          package = null; # the project's node_modules/.bin/oxlint, which loads its JS plugin rules
+          extraOptions.workspace_required = true; # or it spawns a missing binary for every loose JS/TS file
+        };
         gopls.enable = true;
         html.enable = true;
         jsonls.enable = true;
@@ -167,7 +187,7 @@ in
       end, "Organize Imports")
       map("n", "<leader>cl", function() Snacks.picker.lsp_config() end, "LSP Config")
       map("n", "<leader>cc", vim.lsp.codelens.run, "Run Codelens")
-      map("n", "<leader>cC", vim.lsp.codelens.refresh, "Refresh & Display Codelens")
+      map("n", "<leader>cC", function() vim.lsp.codelens.enable(true, { bufnr = bufnr }) end, "Enable Codelens")
       map("n", "<leader>cR", function() Snacks.rename.rename_file() end, "Rename File")
       map("n", "<leader>ss", function() Snacks.picker.lsp_symbols() end, "LSP Symbols")
       map("n", "<leader>sS", function() Snacks.picker.lsp_workspace_symbols() end, "LSP Workspace Symbols")
@@ -196,8 +216,18 @@ in
       -- foldexpr recomputation gets expensive; those fall back to foldmethod=indent.
       if client:supports_method("textDocument/foldingRange") then
         if vim.api.nvim_buf_line_count(bufnr) <= 5000 then
-          vim.wo.foldmethod = "expr"
-          vim.wo.foldexpr = "v:lua.vim.lsp.foldexpr()"
+          local function fold(win)
+            vim.wo[win][0].foldmethod = "expr"
+            vim.wo[win][0].foldexpr = "v:lua.vim.lsp.foldexpr()"
+            vim.wo[win][0].foldtext = "v:lua.vim.lsp.foldtext()"
+          end
+          vim.tbl_map(fold, vim.fn.win_findbuf(bufnr))
+          -- A buffer the server attached to while hidden gets them when it is first shown.
+          vim.api.nvim_create_autocmd("BufWinEnter", {
+            group = vim.api.nvim_create_augroup("lsp_folds_" .. bufnr, { clear = true }),
+            buffer = bufnr,
+            callback = function() fold(vim.api.nvim_get_current_win()) end,
+          })
         end
       end
     '';
@@ -218,7 +248,10 @@ in
         underline = true,
         update_in_insert = false,
         severity_sort = true,
+        -- The cursor line shows its messages in full below it; other lines keep the short inline text.
+        virtual_lines = { current_line = true, overflow = "wrap", source = "if_many" },
         virtual_text = {
+          current_line = false,
           spacing = 4,
           source = "if_many",
           prefix = "●",

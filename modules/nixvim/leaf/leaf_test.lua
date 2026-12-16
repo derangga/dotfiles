@@ -98,7 +98,7 @@ quit()
 
 if vim.fn.executable("textutil") == 1 then -- macOS, makes the Word sample
   vim.fn.system({ "textutil", "-convert", "docx", dir .. "/my note.md", "-output", dir .. "/word.docx" })
-  vim.o.columns = 40 -- narrow enough that leaf cuts its hint short
+  vim.o.columns = 60 -- leaf cuts its hint short, but keeps the part the plugin looks for
   vim.cmd("Leaf word.docx")
   wait_for_text("body")
   quit()

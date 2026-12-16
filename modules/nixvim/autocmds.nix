@@ -3,9 +3,6 @@
 {
   programs.nixvim = {
     autoGroups = {
-      nixvim_checktime = {
-        clear = true;
-      };
       nixvim_highlight_yank = {
         clear = true;
       };
@@ -33,30 +30,16 @@
     };
 
     autoCmd = [
-      # Check if we need to reload the file when it changed
+      # Highlight on yank and put
       {
         event = [
-          "FocusGained"
-          "TermClose"
-          "TermLeave"
+          "TextYankPost"
+          "TextPutPost"
         ];
-        group = "nixvim_checktime";
-        callback.__raw = ''
-          function()
-            if vim.o.buftype ~= "nofile" then
-              vim.cmd("checktime")
-            end
-          end
-        '';
-      }
-
-      # Highlight on yank
-      {
-        event = "TextYankPost";
         group = "nixvim_highlight_yank";
         callback.__raw = ''
           function()
-            (vim.hl or vim.highlight).on_yank()
+            vim.hl.hl_op()
           end
         '';
       }
@@ -204,22 +187,6 @@
         extension = {
           mdx = "markdown.mdx",
         },
-      })
-
-      -- Show diagnostics float on cursor hold, but only on lines that have a
-      -- diagnostic and only in normal mode (avoids opening on clean lines).
-      local lspGroup = vim.api.nvim_create_augroup("Lsp", { clear = true })
-      vim.api.nvim_create_autocmd("CursorHold", {
-        group = lspGroup,
-        callback = function()
-          if vim.api.nvim_get_mode().mode ~= "n" then
-            return
-          end
-          if #vim.diagnostic.get(0, { lnum = vim.fn.line(".") - 1 }) == 0 then
-            return
-          end
-          vim.diagnostic.open_float(nil, { focus = false, scope = "line" })
-        end,
       })
     '';
   };

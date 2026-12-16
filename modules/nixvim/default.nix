@@ -6,6 +6,8 @@
     ./keymaps.nix
     ./autocmds.nix
     ./leaf
+    ./image
+    ./cmdline
     ./plugins
   ];
 
