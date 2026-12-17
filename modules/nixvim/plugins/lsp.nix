@@ -164,13 +164,16 @@ in
 
     plugins.lsp.onAttach = ''
       local map = function(mode, lhs, rhs, desc, extra)
-        local opts = { buffer = bufnr, desc = desc, silent = true }
+        local opts = { buf = bufnr, desc = desc, silent = true }
         if extra then opts = vim.tbl_extend("force", opts, extra) end
         vim.keymap.set(mode, lhs, rhs, opts)
       end
 
       map("n", "gd", function() Snacks.picker.lsp_definitions() end, "Goto Definition")
-      map("n", "gr", function() Snacks.picker.lsp_references() end, "References", { nowait = true })
+      -- The default gr* maps (grn, gra, grx, ...) stay; these three swap in the Snacks pickers.
+      map("n", "grr", function() Snacks.picker.lsp_references() end, "References")
+      map("n", "gri", function() Snacks.picker.lsp_implementations() end, "Goto Implementation")
+      map("n", "grt", function() Snacks.picker.lsp_type_definitions() end, "Goto Type Definition")
       map("n", "gI", function() Snacks.picker.lsp_implementations() end, "Goto Implementation")
       map("n", "gy", function() Snacks.picker.lsp_type_definitions() end, "Goto T[y]pe Definition")
       map("n", "gD", vim.lsp.buf.declaration, "Goto Declaration")
@@ -187,7 +190,6 @@ in
       end, "Organize Imports")
       map("n", "<leader>cl", function() Snacks.picker.lsp_config() end, "LSP Config")
       map("n", "<leader>cc", vim.lsp.codelens.run, "Run Codelens")
-      map("n", "<leader>cC", function() vim.lsp.codelens.enable(true, { bufnr = bufnr }) end, "Enable Codelens")
       map("n", "<leader>cR", function() Snacks.rename.rename_file() end, "Rename File")
       map("n", "<leader>ss", function() Snacks.picker.lsp_symbols() end, "LSP Symbols")
       map("n", "<leader>sS", function() Snacks.picker.lsp_workspace_symbols() end, "LSP Workspace Symbols")
@@ -212,6 +214,11 @@ in
         end
       end
 
+      -- Editing an opening tag edits its closing tag live (html, JSX, vue).
+      if client:supports_method("textDocument/linkedEditingRange") then
+        vim.lsp.linked_editing_range.enable(true, { client_id = client.id })
+      end
+
       -- LSP-driven folding when supported. Skip on very large files, where the
       -- foldexpr recomputation gets expensive; those fall back to foldmethod=indent.
       if client:supports_method("textDocument/foldingRange") then
@@ -225,7 +232,7 @@ in
           -- A buffer the server attached to while hidden gets them when it is first shown.
           vim.api.nvim_create_autocmd("BufWinEnter", {
             group = vim.api.nvim_create_augroup("lsp_folds_" .. bufnr, { clear = true }),
-            buffer = bufnr,
+            buf = bufnr,
             callback = function() fold(vim.api.nvim_get_current_win()) end,
           })
         end
@@ -234,6 +241,8 @@ in
 
     extraConfigLua = ''
       vim.lsp.config("*", {
+        -- Force-stop a server that ignores shutdown (a hung tsserver) instead of waiting forever.
+        exit_timeout = 5000,
         capabilities = {
           workspace = {
             fileOperations = {
@@ -243,6 +252,14 @@ in
           },
         },
       })
+
+      -- Code lenses show as virtual lines in every buffer whose server offers them; grx runs one.
+      vim.lsp.codelens.enable(true)
+      Snacks.toggle({
+        name = "Codelens",
+        get = function() return vim.lsp.codelens.is_enabled() end,
+        set = function(state) vim.lsp.codelens.enable(state) end,
+      }):map("<leader>cC")
 
       vim.diagnostic.config({
         underline = true,

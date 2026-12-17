@@ -19,6 +19,11 @@
         };
         ai = {
           n_lines = 500;
+          # an/in belong to Neovim's node selection (treesitter, else LSP selectionRange).
+          mappings = {
+            around_next = "aN";
+            inside_next = "iN";
+          };
           custom_textobjects = {
             o.__raw = ''
               require("mini.ai").gen_spec.treesitter({
@@ -168,8 +173,8 @@
         local mappings = vim.tbl_extend("force", {}, {
           around = "a",
           inside = "i",
-          around_next = "an",
-          inside_next = "in",
+          around_next = "aN",
+          inside_next = "iN",
           around_last = "al",
           inside_last = "il",
         })

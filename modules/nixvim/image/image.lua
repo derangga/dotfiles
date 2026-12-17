@@ -134,10 +134,10 @@ local function read(args)
   vim.bo[buf].modifiable = false
   vim.bo[buf].modified = false
   -- nowrite alone still lets :w! and :saveas! empty another file. Buffer-local, so every target is caught.
-  vim.api.nvim_clear_autocmds({ group = "image_view", buffer = buf })
+  vim.api.nvim_clear_autocmds({ group = "image_view", buf = buf })
   vim.api.nvim_create_autocmd({ "BufWriteCmd", "FileWriteCmd", "FileAppendCmd" }, {
     group = "image_view",
-    buffer = buf,
+    buf = buf,
     callback = function()
       vim.notify("A picture view cannot be written", vim.log.levels.ERROR)
     end,

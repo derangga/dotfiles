@@ -371,7 +371,7 @@ function M.start(buf, cmd, cell, opts)
   })
   vim.api.nvim_create_autocmd("BufUnload", {
     group = group,
-    buffer = buf,
+    buf = buf,
     callback = function()
       pcall(vim.fn.jobstop, job)
     end,

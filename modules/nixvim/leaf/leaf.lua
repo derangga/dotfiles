@@ -177,7 +177,7 @@ local function show(target)
   -- Neovim names the buffer after "leaf" alone, so every view would look the same in the bufferline.
   pcall(vim.api.nvim_buf_set_name, buf, "leaf://" .. target)
   enter_autocmd = vim.api.nvim_create_autocmd("BufEnter", {
-    buffer = buf,
+    buf = buf,
     callback = function()
       vim.cmd.startinsert()
     end,

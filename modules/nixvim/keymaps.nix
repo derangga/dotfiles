@@ -415,6 +415,9 @@
 
       -- escape clears search highlight and multicursors
       local mcursors = vim.api.nvim_create_namespace("nvim.multicursor")
+
+      vim.cmd.packadd("nvim.undotree")
+
       map({ "i", "n", "s" }, "<esc>", function()
         vim.cmd("noh")
         -- Normal mode only: leaving Insert is what replays the edit at the other cursors.
@@ -493,6 +496,7 @@
       map("n", "<leader>sq", function() Snacks.picker.qflist() end, { desc = "Quickfix List" })
       map("n", "<leader>su", function() Snacks.picker.undo() end, { desc = "Undotree" })
       map("n", "<leader>uC", function() Snacks.picker.colorschemes() end, { desc = "Colorschemes" })
+      map("n", "<leader>sU", "<cmd>Undotree<cr>", { desc = "Undotree (built-in)" })
 
       -- autoformat toggles
       Snacks.toggle({

@@ -32,6 +32,7 @@
       mouse = "a";
       number = true;
       pumblend = 10;
+      pumborder = "rounded";
       pumheight = 10;
       relativenumber = true;
       ruler = false;
