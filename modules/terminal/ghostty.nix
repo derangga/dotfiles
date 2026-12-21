@@ -16,7 +16,7 @@ lib.mkIf (terminal == "ghostty") {
       # Optional include (?) of the runtime fragment ghost-watch rewrites; absent
       # or empty means no face and no custom shader.
       config-file = "?${config.home.homeDirectory}/.local/state/ghost-in-the-machine/ghostty.conf";
-      font-family = "Kode Mono";
+      font-family = "OpenMono";
       font-feature = "liga,calt,dlig";
       macos-option-as-alt = true;
       macos-window-shadow = false;

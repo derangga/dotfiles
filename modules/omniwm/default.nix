@@ -7,13 +7,13 @@
 {
   programs.omniwm = {
     enable = true;
-    # ponytail: nixpkgs lags the releases and this host runs a newer macOS than
-    # 0.6.8 was built for. Drop the override once nixpkgs ships 0.9.0 or later.
+    # shortcut: nixpkgs lags the releases (0.9.5 at the time of writing). Drop the
+    # override once the pinned nixpkgs ships 0.9.6 or later.
     package = pkgs.omniwm.overrideAttrs rec {
-      version = "0.9.0";
+      version = "0.9.6";
       src = pkgs.fetchurl {
         url = "https://github.com/OmniNull/OmniWM/releases/download/v${version}/OmniWM-v${version}.zip";
-        hash = "sha256-yASw8mAXBvRs58Ue3xcy1Kjh4R0INDnNnsOZqyqCkVc=";
+        hash = "sha256-MW984DNMTd8l9HUG8Xpg4y9SQWYh6cvoYJOHU1LiuyU=";
       };
     };
   };

@@ -71,6 +71,7 @@
         drb = "sudo darwin-rebuild switch --flake ~/nix#${hostname}";
         drl = "sudo darwin-rebuild --list-generations";
         ngc = "sudo nix-collect-garbage -d";
+        browser = "leaf browser --overlay";
       };
 
       # lg is deliberately absent: programs.lazygit's fish integration defines

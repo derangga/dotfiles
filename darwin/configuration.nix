@@ -40,8 +40,8 @@
   ];
 
   fonts.packages = with pkgs; [
-    kode-mono
     nerd-fonts.jetbrains-mono
+    openmono
   ];
 
   nix.settings.experimental-features = "nix-command flakes";
